@@ -103,6 +103,9 @@ namespace pruebas
                 comprobar(!grafo.warshall()[0,4] && grafo.dijkstra(0,out anterior)[4]==grafo_ponderado.infinito && grafo.prim().Count==3, "Red desconectada");
                 gestor_bodega gestor = new gestor_bodega(carpeta);
                 linea_venta l = new linea_venta { producto_codigo = "TMP", nombre = "Agua", unidad = "Unidad", cantidad = 2m, precio_unitario = 2.50m };
+                var fraccion = new linea_venta { producto_codigo="TMP", nombre="Agua", unidad="Unidad", cantidad=0.5m, precio_unitario=2.50m };
+                comprobar(rechaza_argumento(() => gestor.crear_venta("", new[]{fraccion}, 1.25m, 0m, 0m, false))
+                    && gestor.cantidad_ventas == 0 && gestor.cantidad_pagos == 0, "Cantidad fraccionaria no genera registros");
                 venta v = gestor.crear_venta("", new [] { l }, 2m, 3m, 0m, false);
                 comprobar(v.total == 5m && gestor.cantidad_cola == 2, "Venta mixta genera dos pagos");
                 comprobar(gestor.procesar_siguiente("Confirmado").Contains("Confirmado"), "Efectivo procesado FIFO");

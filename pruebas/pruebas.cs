@@ -48,6 +48,11 @@ namespace pruebas
                 comprobar(abb.buscar("P000001", out cmp) != null && cmp <= 2, "Búsqueda ABB");
                 grafo_ponderado grafo = new grafo_ponderado();
                 comprobar(grafo.floyd()[0, 2] == 6, "Floyd: ruta A-B-C cuesta 6");
+                comprobar(grafo.floyd().Cast<int>().SequenceEqual(new[] {
+                    0,4,6,9,14, 4,0,2,5,10, 6,2,0,3,8, 9,5,3,0,5, 14,10,8,5,0 }), "Floyd: matriz final completa");
+                string trazaFloyd = grafo.mostrar_floyd();
+                comprobar(Enumerable.Range(0, 6).All(i => trazaFloyd.Contains("D" + i + ":"))
+                    && trazaFloyd.Contains("(MATRIZ FINAL)") && trazaFloyd.Contains("*"), "Floyd: matrices intermedias y mejoras");
                 comprobar(grafo.warshall()[0, 4], "Warshall: A se comunica con E");
                 comprobar(grafo.prim().Count == 4 && grafo.prim().Sum(e => e.Item3) == 14, "Prim: suma mínima 14");
 

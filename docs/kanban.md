@@ -1,13 +1,5 @@
-# Tablero Kanban propuesto
+# Bodega Sarita - Grupo 02 - Kanban
 
-Columnas: Por hacer, En progreso, En revisión, Hecho. Este archivo describe una propuesta, no acredita la existencia de un tablero activo ni asignaciones aceptadas.
+El [tablero privado de GitHub Projects](https://github.com/users/Giango2025/projects/1/views/1) está vinculado a este repositorio y registra las actividades del cierre académico. Los estados son Pendiente, En desarrollo, En revisión y Finalizado.
 
-| Tarjeta | Estado inicial |
-| --- | --- |
-| Importar código y corrección Floyd | Hecho |
-| Revisar ajustes visuales | En revisión |
-| Compilar y ejecutar 55 comprobaciones | Por hacer |
-| Revisar informe y capturas | Por hacer |
-| Confirmar acceso del docente | Por hacer |
-
-Cada integrante debe aceptar sus tareas y registrar sus propias contribuciones. Actualizar el estado con evidencias reales.
+Usar las tarjetas para registrar el trabajo en curso, los criterios de finalización y la evidencia disponible. Las comprobaciones reportadas por el equipo permanecen en revisión mientras se incorpora su captura o anexo. Registrar colaboraciones y responsables solo cuando exista respaldo real.

@@ -143,6 +143,8 @@ namespace pruebas
                 comprobar(File.Exists(Path.Combine(carpeta, "simulaciones_pagos.csv")), "Archivos de simulación separados");
                 var a1 = reinicio.crear_venta("",new[]{l},0m,5m,0m,false);
                 var a2 = reinicio.crear_venta("",new[]{l},0m,0m,5m,false);
+                comprobar(reinicio.ver_ventas().Select(x=>x.codigo).Distinct().Count()==reinicio.cantidad_ventas
+                    && reinicio.ver_pagos().Select(x=>x.codigo).Distinct().Count()==reinicio.cantidad_pagos, "Códigos únicos tras reinicio");
                 // Drenar el lote anterior antes de comprobar los dos últimos pagos.
                 while(reinicio.cantidad_cola>2) reinicio.procesar_siguiente("Confirmado",false);
                 reinicio.procesar_siguiente("Pendiente"); reinicio.procesar_siguiente("Pendiente");

@@ -125,6 +125,8 @@ namespace pruebas
                 gestor.revertir_ultimo();
                 comprobar(gestor.buscar_pago(codigo).estado == gestor_bodega.revertido && gestor.buscar_pago(codigo).monto_devuelto == 5m,
                     "Reversión LIFO restante tras corrección parcial");
+                comprobar(rechaza_argumento(() => gestor.correccion_parcial("P000001", 1m))
+                    && rechaza_argumento(() => gestor.correccion_parcial(codigo, 1m)), "Efectivo y revertido no admiten corrección");
                 gestor_bodega reinicio = new gestor_bodega(carpeta);
                 comprobar(reinicio.buscar_venta(v2.codigo) != null && reinicio.buscar_pago(codigo).estado == gestor_bodega.revertido,
                     "Persistencia CSV tras reiniciar");

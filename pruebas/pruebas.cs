@@ -101,6 +101,11 @@ namespace pruebas
                 comprobar(abb.recorrer("Preorden").First().codigo=="P000002" && abb.recorrer("Postorden").Last().codigo=="P000002", "Preorden y postorden");
                 grafo.quitar(3,4); grafo.quitar(2,4);
                 comprobar(!grafo.warshall()[0,4] && grafo.dijkstra(0,out anterior)[4]==grafo_ponderado.infinito && grafo.prim().Count==3, "Red desconectada");
+                Directory.CreateDirectory(carpeta);
+                string csvPrueba = Path.Combine(carpeta, "prueba_formato.csv");
+                archivo_csv.escribir(csvPrueba, new[]{archivo_csv.linea("A;B", "C\"D", "E\nF")});
+                comprobar(archivo_csv.leer(csvPrueba).Single().SequenceEqual(new[]{"A;B", "C\"D", "E F"}), "CSV conserva delimitadores y comillas");
+                File.Delete(csvPrueba);
                 gestor_bodega gestor = new gestor_bodega(carpeta);
                 linea_venta l = new linea_venta { producto_codigo = "TMP", nombre = "Agua", unidad = "Unidad", cantidad = 2m, precio_unitario = 2.50m };
                 var fraccion = new linea_venta { producto_codigo="TMP", nombre="Agua", unidad="Unidad", cantidad=0.5m, precio_unitario=2.50m };

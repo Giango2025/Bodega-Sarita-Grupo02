@@ -45,6 +45,11 @@ namespace pruebas
                 circulo.agregar("uno"); circulo.agregar("dos");
                 string primero = circulo.retirar_primero(); circulo.agregar(primero);
                 comprobar(circulo.retirar_primero() == "dos", "Rotación lista circular");
+                var ronda = new lista_circular<int>();
+                ronda.agregar(1); ronda.agregar(2); ronda.agregar(3);
+                ronda.agregar(ronda.retirar_primero());
+                comprobar(ronda.elementos().SequenceEqual(new[]{2,3,1}), "Rotación de tres nodos");
+                comprobar(ronda.retirar_primero()==2 && ronda.retirar_primero()==3 && ronda.retirar_primero()==1 && ronda.cantidad==0, "Vaciado circular");
                 lista_doble<int> doble = new lista_doble<int>(); doble.agregar(1); doble.agregar(2);
                 comprobar(doble.atras().First() == 2 && doble.adelante().First() == 1, "Lista doble");
                 doble.agregar(3);

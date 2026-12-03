@@ -16,6 +16,11 @@ namespace pruebas
             Console.WriteLine("OK: " + nombre);
             ok++;
         }
+        private static bool rechaza_argumento(Action accion)
+        {
+            try { accion(); return false; }
+            catch (ArgumentException) { return true; }
+        }
         private static void Main()
         {
             string carpeta = Path.Combine(Path.GetTempPath(), "test_sarita_" + Guid.NewGuid().ToString("N"));
@@ -113,6 +118,10 @@ namespace pruebas
                 string codigo = gestor.ver_tope().codigo;
                 gestor.correccion_parcial(codigo, 1m);
                 comprobar(gestor.ver_tope().saldo == 4m && gestor.ver_tope().estado == gestor_bodega.corregido, "Corrección parcial conserva pila");
+                comprobar(rechaza_argumento(() => gestor.correccion_parcial(codigo, 0m))
+                    && rechaza_argumento(() => gestor.correccion_parcial(codigo, 4m))
+                    && rechaza_argumento(() => gestor.correccion_parcial(codigo, 5m))
+                    && gestor.ver_tope().saldo == 4m, "Correcciones inválidas no cambian el saldo");
                 gestor.revertir_ultimo();
                 comprobar(gestor.buscar_pago(codigo).estado == gestor_bodega.revertido && gestor.buscar_pago(codigo).monto_devuelto == 5m,
                     "Reversión LIFO restante tras corrección parcial");

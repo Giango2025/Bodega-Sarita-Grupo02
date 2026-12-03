@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{790A9BD3-FE62-4629-BD49-E9C6F7C0E506}</ProjectGuid>
+    <OutputType>Exe</OutputType><RootNamespace>pruebas</RootNamespace>
+    <AssemblyName>Pruebas_BodegaSarita</AssemblyName><TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <LangVersion>7.3</LangVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <OutputPath>bin\Debug\</OutputPath><DebugSymbols>true</DebugSymbols><DebugType>full</DebugType>
+    <DefineConstants>DEBUG;TRACE</DefineConstants><PlatformTarget>AnyCPU</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <OutputPath>bin\Release\</OutputPath><Optimize>true</Optimize><PlatformTarget>AnyCPU</PlatformTarget>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System"/><Reference Include="System.Core" />
+    <Compile Include="pruebas.cs" />
+    <ProjectReference Include="..\bodega_sarita\bodega_sarita.csproj">
+      <Project>{A1C34C0D-4C1B-4E3A-8147-B8F7080391A1}</Project>
+      <Name>bodega_sarita</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

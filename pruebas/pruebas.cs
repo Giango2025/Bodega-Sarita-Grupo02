@@ -1,0 +1,120 @@
+using System;
+using System.IO;
+using System.Linq;
+using bodega_sarita.estructuras;
+using bodega_sarita.modelos;
+using bodega_sarita.servicios;
+
+namespace pruebas
+{
+    internal static class pruebas
+    {
+        private static int ok;
+        private static void comprobar(bool condicion, string nombre)
+        {
+            if (!condicion) throw new Exception("FALLÓ: " + nombre);
+            Console.WriteLine("OK: " + nombre);
+            ok++;
+        }
+        private static void Main()
+        {
+            string carpeta = Path.Combine(Path.GetTempPath(), "test_sarita_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                lista_simple<int> simple = new lista_simple<int>();
+                simple.agregar(3); simple.agregar(1); simple.agregar(2);
+                simple.ordenar_burbuja((a,b) => a.CompareTo(b));
+                comprobar(simple.elementos().SequenceEqual(new[] {1,2,3}), "Burbuja sobre nodos");
+                int dato, comparaciones;
+                comprobar(simple.buscar(x => x == 2, out dato, out comparaciones) && dato == 2 && comparaciones == 2, "Busqueda secuencial");
+                comprobar(simple.retirar_en(2) && simple.retirar_en(0) && simple.retirar_en(0) && simple.cantidad == 0, "Retirar nodos hasta vaciar");
+                simple.agregar(9); comprobar(simple.elementos().Single() == 9, "Reinsertar tras vaciar");
+                cola<int> q = new cola<int>(); q.encolar(10); q.encolar(20);
+                comprobar(q.desencolar() == 10 && q.desencolar() == 20, "Cola FIFO");
+                pila<int> p = new pila<int>(); p.apilar(10); p.apilar(20);
+                comprobar(p.desapilar() == 20 && p.desapilar() == 10, "Pila LIFO");
+                lista_circular<string> circulo = new lista_circular<string>();
+                circulo.agregar("uno"); circulo.agregar("dos");
+                string primero = circulo.retirar_primero(); circulo.agregar(primero);
+                comprobar(circulo.retirar_primero() == "dos", "Rotación lista circular");
+                lista_doble<int> doble = new lista_doble<int>(); doble.agregar(1); doble.agregar(2);
+                comprobar(doble.atras().First() == 2 && doble.adelante().First() == 1, "Lista doble");
+                arbol_binario_busqueda abb = new arbol_binario_busqueda();
+                abb.insertar(new registro_indice { codigo = "P000002", clase = "Pago" });
+                abb.insertar(new registro_indice { codigo = "P000001", clase = "Pago" });
+                abb.insertar(new registro_indice { codigo = "P000003", clase = "Pago" });
+                abb.reconstruir_equilibrado();
+                int cmp;
+                comprobar(abb.buscar("P000001", out cmp) != null && cmp <= 2, "Búsqueda ABB");
+                grafo_ponderado grafo = new grafo_ponderado();
+                comprobar(grafo.floyd()[0, 2] == 6, "Floyd: ruta A-B-C cuesta 6");
+                comprobar(grafo.warshall()[0, 4], "Warshall: A se comunica con E");
+                comprobar(grafo.prim().Count == 4 && grafo.prim().Sum(e => e.Item3) == 14, "Prim: suma mínima 14");
+
+                int[] anterior; comprobar(grafo.dijkstra(0,out anterior).SequenceEqual(new[]{0,4,6,9,14}), "Dijkstra desde A");
+                comprobar(abb.recorrer("Inorden").Select(x=>x.codigo).SequenceEqual(new[]{"P000001","P000002","P000003"}), "Inorden");
+                comprobar(abb.recorrer("Preorden").First().codigo=="P000002" && abb.recorrer("Postorden").Last().codigo=="P000002", "Preorden y postorden");
+                grafo.quitar(3,4); grafo.quitar(2,4);
+                comprobar(!grafo.warshall()[0,4] && grafo.dijkstra(0,out anterior)[4]==grafo_ponderado.infinito && grafo.prim().Count==3, "Red desconectada");
+                gestor_bodega gestor = new gestor_bodega(carpeta);
+                linea_venta l = new linea_venta { producto_codigo = "TMP", nombre = "Agua", unidad = "Unidad", cantidad = 2m, precio_unitario = 2.50m };
+                venta v = gestor.crear_venta("", new [] { l }, 2m, 3m, 0m, false);
+                comprobar(v.total == 5m && gestor.cantidad_cola == 2, "Venta mixta genera dos pagos");
+                comprobar(gestor.procesar_siguiente("Confirmado").Contains("Confirmado"), "Efectivo procesado FIFO");
+                comprobar(gestor.procesar_siguiente("Pendiente").Contains("Pendiente"), "Pago digital pendiente");
+                comprobar(gestor.cantidad_pendientes == 1 && gestor.cantidad_cola == 0, "Pendiente no bloquea la cola");
+                gestor.reintentar_siguiente("Pendiente");
+                gestor.reintentar_siguiente("Pendiente");
+                gestor.reintentar_siguiente("Pendiente");
+                comprobar(gestor.cantidad_pendientes == 0 && gestor.buscar_pago("P000002").estado == gestor_bodega.revision, "Tope estricto de tres reintentos");
+
+                venta v2 = gestor.crear_venta("", new [] { l }, 0m, 5m, 0m, false);
+                gestor.procesar_siguiente("Confirmado");
+                string codigo = gestor.ver_tope().codigo;
+                gestor.correccion_parcial(codigo, 1m);
+                comprobar(gestor.ver_tope().saldo == 4m && gestor.ver_tope().estado == gestor_bodega.corregido, "Corrección parcial conserva pila");
+                gestor.revertir_ultimo();
+                comprobar(gestor.buscar_pago(codigo).estado == gestor_bodega.revertido && gestor.buscar_pago(codigo).monto_devuelto == 5m,
+                    "Reversión LIFO restante tras corrección parcial");
+                gestor_bodega reinicio = new gestor_bodega(carpeta);
+                comprobar(reinicio.buscar_venta(v2.codigo) != null && reinicio.buscar_pago(codigo).estado == gestor_bodega.revertido,
+                    "Persistencia CSV tras reiniciar");
+                comprobar(reinicio.consulta_por_arbol(v.codigo).Contains("VENTA"), "Índice de ventas reconstruido");
+                reinicio.generar_simulacion(15);
+                comprobar(File.Exists(Path.Combine(carpeta, "simulaciones_pagos.csv")), "Archivos de simulación separados");
+                var a1 = reinicio.crear_venta("",new[]{l},0m,5m,0m,false);
+                var a2 = reinicio.crear_venta("",new[]{l},0m,0m,5m,false);
+                // Drenar el lote anterior antes de comprobar los dos últimos pagos.
+                while(reinicio.cantidad_cola>2) reinicio.procesar_siguiente("Confirmado",false);
+                reinicio.procesar_siguiente("Pendiente"); reinicio.procesar_siguiente("Pendiente");
+                reinicio.reintentar_siguiente("Pendiente");
+                var ordenAntes=reinicio.ver_pendientes().Select(x=>x.codigo).ToArray();
+                var reinicio2=new gestor_bodega(carpeta);
+                comprobar(reinicio2.ver_pendientes().Select(x=>x.codigo).SequenceEqual(ordenAntes), "Ronda circular conservada al reiniciar");
+                comprobar(reinicio2.buscar_venta(a1.codigo)!=null && reinicio2.buscar_venta(a2.codigo)!=null, "Referencias ABB restauradas");
+                comprobar(reinicio2.buscar_pago("NO_EXISTE")==null, "Código inexistente");
+                bool fallo=false;
+                try { reinicio2.crear_venta("",new[]{l},0m,4m,0m,false); } catch(ArgumentException) { fallo=true; }
+                comprobar(fallo, "Rechazo de total de pago incorrecto");
+                string respaldo=reinicio2.copia_seguridad(carpeta);
+                comprobar(File.Exists(Path.Combine(respaldo,"manuales_pagos.csv")), "Copia de seguridad manual");
+                comprobar(Directory.Exists(Path.Combine(carpeta,"respaldo_anterior")), "Respaldo anterior al guardado");
+                File.WriteAllText(Path.Combine(carpeta,"guardado_en_proceso.flag"),"prueba");
+                fallo=false; try { new gestor_bodega(carpeta); } catch(InvalidDataException) { fallo=true; }
+                comprobar(fallo,"Detecta guardado interrumpido sin sobrescribir archivos");
+                Console.WriteLine("\r\nTODAS LAS PRUEBAS SUPERADAS: " + ok);
+            }
+            catch (Exception error)
+            {
+                Console.Error.WriteLine(error.ToString());
+                Environment.ExitCode = 1;
+            }
+            finally
+            {
+                try { if (Directory.Exists(carpeta)) Directory.Delete(carpeta, true); } catch { }
+            }
+            Console.WriteLine("Presione ENTER para terminar.");
+            Console.ReadLine();
+        }
+    }
+}

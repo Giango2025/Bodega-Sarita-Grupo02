@@ -1,0 +1,15 @@
+.vs/
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.tmp
+*.bak
+*.exe
+*.pdb
+*.csv
+[Dd]atos/
+respaldo_anterior/
+Sarita_respaldo_*/
+prueba_*.txt
+Evidencia_*.txt

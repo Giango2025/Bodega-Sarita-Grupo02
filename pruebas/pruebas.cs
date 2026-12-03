@@ -57,6 +57,25 @@ namespace pruebas
                 comprobar(grafo.prim().Count == 4 && grafo.prim().Sum(e => e.Item3) == 14, "Prim: suma mínima 14");
 
                 int[] anterior; comprobar(grafo.dijkstra(0,out anterior).SequenceEqual(new[]{0,4,6,9,14}), "Dijkstra desde A");
+                string[] matrizDirecta = grafo.mostrar_matriz().Split(new[] {"\r\n", "\n"}, StringSplitOptions.RemoveEmptyEntries);
+                string[] matrizAlcance = grafo.mostrar_warshall().Split(new[] {"\r\n", "\n"}, StringSplitOptions.RemoveEmptyEntries);
+                comprobar(Enumerable.Range(0, 5).All(i => matrizDirecta[1][12 + i * 5] == (char)('A' + i)
+                    && matrizAlcance[1][12 + i * 5] == (char)('A' + i)), "Encabezados de matrices alineados");
+                var red = new grafo_ponderado();
+                red.quitar(0, 2);
+                comprobar(red.peso(0, 2) == grafo_ponderado.infinito && red.floyd()[0, 2] == 6
+                    && red.warshall()[0, 4], "Corte A-C conserva ruta alternativa");
+                red.conectar(0, 2, 9);
+                comprobar(red.peso(0, 2) == 9 && red.peso(2, 0) == 9, "Restauracion simetrica de A-C");
+                red.conectar(0, 1, 12);
+                int[] esperadas = {0, 11, 9, 12, 17};
+                comprobar(red.dijkstra(0, out anterior).SequenceEqual(esperadas)
+                    && Enumerable.Range(0, 5).All(i => red.floyd()[0, i] == esperadas[i]), "Floyd y Dijkstra con peso A-B modificado");
+                red.conectar(0, 1, 4);
+                comprobar(red.dijkstra(0, out anterior).SequenceEqual(new[] {0,4,6,9,14}), "Restauracion de peso A-B");
+                red.quitar(1, 2);
+                comprobar(red.recorrido(0, true) == "BFS: A -> B -> C -> D -> E"
+                    && red.recorrido(0, false) == "DFS: A -> B -> D -> C -> E", "BFS y DFS con orden diferente");
                 comprobar(abb.recorrer("Inorden").Select(x=>x.codigo).SequenceEqual(new[]{"P000001","P000002","P000003"}), "Inorden");
                 comprobar(abb.recorrer("Preorden").First().codigo=="P000002" && abb.recorrer("Postorden").Last().codigo=="P000002", "Preorden y postorden");
                 grafo.quitar(3,4); grafo.quitar(2,4);

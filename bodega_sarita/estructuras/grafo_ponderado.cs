@@ -139,7 +139,10 @@ namespace bodega_sarita.estructuras
         public string mostrar_matriz()
         {
             StringBuilder s = new StringBuilder("MATRIZ DIRECTA: tiempos simulados (minutos)\r\n\r\n");
-            s.Append("        A    B    C    D    E\r\n");
+            s.Append("        ");
+            for (int j = 0; j < numero_nodos; j++)
+                s.Append(((char)('A' + j)).ToString().PadLeft(5));
+            s.AppendLine();
             for (int i = 0; i < 5; i++)
             {
                 s.Append(((char)('A' + i)).ToString().PadRight(8));
@@ -182,7 +185,10 @@ namespace bodega_sarita.estructuras
         {
             bool[,] d = warshall();
             StringBuilder s = new StringBuilder("WARSHALL: 1 significa que existe ruta entre los puntos\r\n\r\n");
-            s.Append("        A    B    C    D    E\r\n");
+            s.Append("        ");
+            for (int j = 0; j < numero_nodos; j++)
+                s.Append(((char)('A' + j)).ToString().PadLeft(5));
+            s.AppendLine();
             for (int i = 0; i < 5; i++)
             {
                 s.Append(((char)('A' + i)).ToString().PadRight(8));

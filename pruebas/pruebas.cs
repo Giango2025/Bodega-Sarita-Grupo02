@@ -29,6 +29,9 @@ namespace pruebas
                 comprobar(simple.buscar(x => x == 2, out dato, out comparaciones) && dato == 2 && comparaciones == 2, "Busqueda secuencial");
                 comprobar(simple.retirar_en(2) && simple.retirar_en(0) && simple.retirar_en(0) && simple.cantidad == 0, "Retirar nodos hasta vaciar");
                 simple.agregar(9); comprobar(simple.elementos().Single() == 9, "Reinsertar tras vaciar");
+                var vacia = new lista_simple<int>();
+                comprobar(!vacia.buscar(x => true, out dato, out comparaciones) && comparaciones == 0
+                    && !vacia.retirar_en(-1) && !vacia.retirar_en(0), "Lista simple vacía y límites");
                 cola<int> q = new cola<int>(); q.encolar(10); q.encolar(20);
                 comprobar(q.desencolar() == 10 && q.desencolar() == 20, "Cola FIFO");
                 pila<int> p = new pila<int>(); p.apilar(10); p.apilar(20);

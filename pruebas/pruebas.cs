@@ -61,6 +61,7 @@ namespace pruebas
                 abb.reconstruir_equilibrado();
                 int cmp;
                 comprobar(abb.buscar("P000001", out cmp) != null && cmp <= 2, "Búsqueda ABB");
+                comprobar(abb.buscar("p000003", out cmp) != null && abb.buscar("NO_EXISTE", out cmp) == null, "ABB consulta sin distinguir mayúsculas y ausencia");
                 grafo_ponderado grafo = new grafo_ponderado();
                 comprobar(grafo.floyd()[0, 2] == 6, "Floyd: ruta A-B-C cuesta 6");
                 comprobar(grafo.floyd().Cast<int>().SequenceEqual(new[] {

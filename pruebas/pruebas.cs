@@ -39,6 +39,8 @@ namespace pruebas
                 comprobar(q.desencolar() == 30 && q.cantidad == 0, "Cola reinserción");
                 pila<int> p = new pila<int>(); p.apilar(10); p.apilar(20);
                 comprobar(p.desapilar() == 20 && p.desapilar() == 10, "Pila LIFO");
+                p.apilar(30);
+                comprobar(p.consultar_cima() == 30 && p.cantidad == 1 && p.desapilar() == 30 && p.cantidad == 0, "Cima sin retirar y vaciado");
                 lista_circular<string> circulo = new lista_circular<string>();
                 circulo.agregar("uno"); circulo.agregar("dos");
                 string primero = circulo.retirar_primero(); circulo.agregar(primero);

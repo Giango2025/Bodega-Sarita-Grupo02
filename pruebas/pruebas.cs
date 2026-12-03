@@ -42,6 +42,8 @@ namespace pruebas
                 comprobar(circulo.retirar_primero() == "dos", "Rotación lista circular");
                 lista_doble<int> doble = new lista_doble<int>(); doble.agregar(1); doble.agregar(2);
                 comprobar(doble.atras().First() == 2 && doble.adelante().First() == 1, "Lista doble");
+                doble.agregar(3);
+                comprobar(doble.adelante().SequenceEqual(new[]{1,2,3}) && doble.atras().SequenceEqual(new[]{3,2,1}), "Lista doble recorridos completos");
                 arbol_binario_busqueda abb = new arbol_binario_busqueda();
                 abb.insertar(new registro_indice { codigo = "P000002", clase = "Pago" });
                 abb.insertar(new registro_indice { codigo = "P000001", clase = "Pago" });

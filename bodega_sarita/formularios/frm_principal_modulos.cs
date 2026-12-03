@@ -218,9 +218,9 @@ namespace bodega_sarita.formularios
                 Multiline = true, ReadOnly = true, Font = new Font("Consolas", 10),
                 ScrollBars = ScrollBars.Both, WordWrap = false, Text = grafo.mostrar_matriz() };
             tab.Controls.Add(txt_grafos);
-            boton(tab, "Matriz", 20, 550, 125, () => txt_grafos.Text = grafo.mostrar_matriz());
+            boton(tab, "Matriz", 20, 550, 125, () => mostrar_grafo_sin_resaltado(grafo.mostrar_matriz()));
             boton(tab, "Floyd", 155, 550, 125, () => { aristas_resaltadas.Clear(); lienzo_grafo.Invalidate(); txt_grafos.Text = grafo.mostrar_floyd(); txt_grafos.SelectionStart = 0; txt_grafos.ScrollToCaret(); }, true);
-            boton(tab, "Warshall", 290, 550, 125, () => txt_grafos.Text = grafo.mostrar_warshall());
+            boton(tab, "Warshall", 290, 550, 125, () => mostrar_grafo_sin_resaltado(grafo.mostrar_warshall()));
             boton(tab, "Prim", 425, 550, 125, () => { txt_grafos.Text = grafo.mostrar_prim(); aristas_resaltadas.Clear(); foreach(var a in grafo.prim()) aristas_resaltadas.Add(clave_arista(a.Item1,a.Item2)); lienzo_grafo.Invalidate(); });
             boton(tab, "Simular corte / restablecer A-C", 585, 550, 310, () =>
             {
@@ -233,12 +233,20 @@ namespace bodega_sarita.formularios
             });
             var origen=combo(tab,20,605,100,"A","B","C","D","E");
             boton(tab,"Dijkstra",130,600,125,()=>{txt_grafos.Text=grafo.mostrar_dijkstra(origen.SelectedIndex); int[] ant; grafo.dijkstra(origen.SelectedIndex,out ant); aristas_resaltadas.Clear(); for(int i=0;i<ant.Length;i++)if(ant[i]>=0)aristas_resaltadas.Add(clave_arista(i,ant[i])); lienzo_grafo.Invalidate();});
-            boton(tab,"BFS",265,600,90,()=>txt_grafos.Text=grafo.recorrido(origen.SelectedIndex,true));
-            boton(tab,"DFS",365,600,90,()=>txt_grafos.Text=grafo.recorrido(origen.SelectedIndex,false));
-            boton(tab,"Adyacencias",465,600,150,()=>txt_grafos.Text=grafo.adyacencias());
+            boton(tab,"BFS",265,600,90,()=>mostrar_grafo_sin_resaltado(grafo.recorrido(origen.SelectedIndex,true)));
+            boton(tab,"DFS",365,600,90,()=>mostrar_grafo_sin_resaltado(grafo.recorrido(origen.SelectedIndex,false)));
+            boton(tab,"Adyacencias",465,600,150,()=>mostrar_grafo_sin_resaltado(grafo.adyacencias()));
             var destino=combo(tab,630,605,100,"A","B","C","D","E"); destino.SelectedIndex=1;
             var peso=numero(tab,740,605,90,0,4,10000);
             boton(tab,"Cambiar peso",840,600,150,()=>{grafo.conectar(origen.SelectedIndex,destino.SelectedIndex,(int)peso.Value); if(clave_arista(origen.SelectedIndex,destino.SelectedIndex)=="0:2")red_alternada=false; aristas_resaltadas.Clear();lienzo_grafo.Invalidate();txt_grafos.Text=grafo.mostrar_matriz();});
+        }
+        private void mostrar_grafo_sin_resaltado(string resultado)
+        {
+            aristas_resaltadas.Clear();
+            lienzo_grafo.Invalidate();
+            txt_grafos.Text = resultado;
+            txt_grafos.SelectionStart = 0;
+            txt_grafos.ScrollToCaret();
         }
         private void dibujar_grafo(object sender, PaintEventArgs e)
         {

@@ -34,6 +34,9 @@ namespace pruebas
                     && !vacia.retirar_en(-1) && !vacia.retirar_en(0), "Lista simple vacía y límites");
                 cola<int> q = new cola<int>(); q.encolar(10); q.encolar(20);
                 comprobar(q.desencolar() == 10 && q.desencolar() == 20, "Cola FIFO");
+                comprobar(q.cantidad == 0 && !q.elementos().Any(), "Cola vacía después de retirar");
+                q.encolar(30);
+                comprobar(q.desencolar() == 30 && q.cantidad == 0, "Cola reinserción");
                 pila<int> p = new pila<int>(); p.apilar(10); p.apilar(20);
                 comprobar(p.desapilar() == 20 && p.desapilar() == 10, "Pila LIFO");
                 lista_circular<string> circulo = new lista_circular<string>();

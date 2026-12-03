@@ -1,5 +1,12 @@
 # Pruebas automatizadas
 
-El proyecto pruebas contiene 55 llamadas de comprobación: 33 originales y 22 incorporadas durante la actualización del repositorio. Las 33 originales fueron reportadas como superadas en la ejecución anterior en Windows. Las 22 nuevas todavía deben ejecutarse.
+| Etapa | Resultado reportado en Windows |
+| --- | --- |
+| Pruebas originales | 33/33 superadas |
+| Pruebas ampliadas | 55/55 superadas, incluidas las 33 originales y 22 adicionales |
 
-Abrir bodega_sarita.sln en Visual Studio, compilar ambos proyectos, ejecutar pruebas y registrar la salida de consola. El ejecutable usa una carpeta temporal aislada; no requiere las bases de datos del equipo. Un fallo genera una excepción y código de salida no nulo. El número esperado tras una ejecución íntegra sin fallos es 55. No afirmar que esta revisión pasa las pruebas hasta obtener esa salida.
+El equipo reportó en la ejecución ampliada la salida `TODAS LAS PRUEBAS SUPERADAS: 55`. Incorporar la captura de consola a los anexos junto con la revisión Git correspondiente.
+
+## Repetir la validación
+
+Abrir `bodega_sarita.sln` en Visual Studio en Windows, compilar la solución, ejecutar `Pruebas_BodegaSarita` y registrar la salida de consola. El ejecutable usa una carpeta temporal aislada. Un fallo genera una excepción y código de salida distinto de cero.

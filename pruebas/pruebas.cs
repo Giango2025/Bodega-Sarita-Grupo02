@@ -83,6 +83,10 @@ namespace pruebas
                 comprobar(Enumerable.Range(0, 5).All(i => matrizDirecta[1][12 + i * 5] == (char)('A' + i)
                     && matrizAlcance[1][12 + i * 5] == (char)('A' + i)), "Encabezados de matrices alineados");
                 var red = new grafo_ponderado();
+                comprobar(rechaza_argumento(() => red.conectar(0,0,4))
+                    && rechaza_argumento(() => red.conectar(0,1,0))
+                    && rechaza_argumento(() => red.conectar(0,1,10001))
+                    && red.peso(0,1)==4, "Aristas inválidas no modifican el grafo");
                 red.quitar(0, 2);
                 comprobar(red.peso(0, 2) == grafo_ponderado.infinito && red.floyd()[0, 2] == 6
                     && red.warshall()[0, 4], "Corte A-C conserva ruta alternativa");
